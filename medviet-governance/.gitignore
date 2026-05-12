@@ -4,3 +4,6 @@ __pycache__/
 *.py[cod]
 reports/.pip-audit-cache/
 data/raw/patients_raw.csv
+
+.note.md
+note.md

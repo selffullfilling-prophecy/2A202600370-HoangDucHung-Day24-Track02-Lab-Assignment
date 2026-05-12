@@ -1,0 +1,10 @@
+﻿OPA policy check: PASS
+
+Command: C:\Tools\opa\opa.exe check policies\opa_policy.rego
+Result: no errors
+
+Policy eval cases:
+admin patient_data delete => true
+ml_engineer production_data delete => false
+data_analyst aggregated_metrics read => true
+intern production_data read => false

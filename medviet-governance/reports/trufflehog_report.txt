@@ -1,6 +1,8 @@
-TruffleHog scan not executed in this environment.
+﻿TruffleHog scan: PASS
 
-Reason: `trufflehog` CLI is not installed on this machine.
-
-Manual command to run after installing TruffleHog:
-trufflehog git file://. --only-verified
+Command run by user: C:\Tools\trufflehog\trufflehog.exe git file://. --only-verified
+Version: 3.95.2
+Verified secrets: 0
+Unverified secrets: 0
+Chunks: 495
+Bytes: 3256435
