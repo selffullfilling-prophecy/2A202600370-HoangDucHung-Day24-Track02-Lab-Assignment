@@ -1,0 +1,6 @@
+TruffleHog scan not executed in this environment.
+
+Reason: `trufflehog` CLI is not installed on this machine.
+
+Manual command to run after installing TruffleHog:
+trufflehog git file://. --only-verified

@@ -1,0 +1,4 @@
+﻿No known vulnerabilities found for packages in requirements.txt.
+
+Command run:
+pip-audit -r requirements.txt --desc on --cache-dir reports\.pip-audit-cache

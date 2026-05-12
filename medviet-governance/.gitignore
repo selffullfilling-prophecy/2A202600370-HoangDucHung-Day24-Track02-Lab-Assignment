@@ -1,0 +1,6 @@
+.vault_key
+.pytest_cache/
+__pycache__/
+*.py[cod]
+reports/.pip-audit-cache/
+data/raw/patients_raw.csv

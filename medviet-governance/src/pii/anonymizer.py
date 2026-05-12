@@ -1,4 +1,6 @@
 # src/pii/anonymizer.py
+import random
+
 import pandas as pd
 from presidio_anonymizer import AnonymizerEngine
 from presidio_anonymizer.entities import OperatorConfig
@@ -15,7 +17,7 @@ class MedVietAnonymizer:
 
     def anonymize_text(self, text: str, strategy: str = "replace") -> str:
         """
-        TODO: Anonymize text với strategy được chọn.
+        Anonymize text với strategy được chọn.
 
         Strategies:
         - "mask"    : Nguyen Van A → N****** V** A
@@ -27,7 +29,6 @@ class MedVietAnonymizer:
         if not results:
             return text
 
-        # TODO: implement operators dict dựa trên strategy
         operators = {}
 
         if strategy == "replace":
@@ -35,18 +36,28 @@ class MedVietAnonymizer:
                 "PERSON": OperatorConfig("replace", 
                           {"new_value": fake.name()}),
                 "EMAIL_ADDRESS": OperatorConfig("replace", 
-                                 {"new_value": ___}),   # TODO: fake email
+                                 {"new_value": fake.email()}),
                 "VN_CCCD": OperatorConfig("replace", 
-                           {"new_value": ___}),          # TODO: fake CCCD
+                           {"new_value": self._fake_cccd()}),
                 "VN_PHONE": OperatorConfig("replace", 
-                            {"new_value": ___}),         # TODO: fake phone
+                            {"new_value": self._fake_phone()}),
             }
         elif strategy == "mask":
-            # TODO: implement masking
-            pass
+            operators = {
+                "DEFAULT": OperatorConfig(
+                    "mask",
+                    {"chars_to_mask": 100, "masking_char": "*", "from_end": False},
+                )
+            }
         elif strategy == "hash":
-            # TODO: implement hashing dùng sha256
-            pass
+            operators = {
+                "DEFAULT": OperatorConfig(
+                    "hash",
+                    {"hash_type": "sha256", "salt": "medviet-local-demo-salt"},
+                )
+            }
+        else:
+            raise ValueError(f"Unsupported anonymization strategy: {strategy}")
 
         anonymized = self.anonymizer.anonymize(
             text=text,
@@ -57,7 +68,7 @@ class MedVietAnonymizer:
 
     def anonymize_dataframe(self, df: pd.DataFrame) -> pd.DataFrame:
         """
-        TODO: Anonymize toàn bộ DataFrame.
+        Anonymize toàn bộ DataFrame.
         - Cột text (ho_ten, dia_chi, email): dùng anonymize_text()
         - Cột cccd, so_dien_thoai: replace trực tiếp bằng fake data
         - Cột benh, ket_qua_xet_nghiem: GIỮ NGUYÊN (cần cho model training)
@@ -65,8 +76,25 @@ class MedVietAnonymizer:
         """
         df_anon = df.copy()
 
-        # TODO: Xử lý từng cột PII
-        # Gợi ý: dùng df.apply() hoặc list comprehension
+        if "ho_ten" in df_anon:
+            df_anon["ho_ten"] = [fake.name() for _ in range(len(df_anon))]
+        if "bac_si_phu_trach" in df_anon:
+            df_anon["bac_si_phu_trach"] = [fake.name() for _ in range(len(df_anon))]
+        if "email" in df_anon:
+            df_anon["email"] = [fake.email() for _ in range(len(df_anon))]
+        if "cccd" in df_anon:
+            df_anon["cccd"] = [self._fake_cccd() for _ in range(len(df_anon))]
+        if "so_dien_thoai" in df_anon:
+            df_anon["so_dien_thoai"] = [self._fake_phone() for _ in range(len(df_anon))]
+        if "dia_chi" in df_anon:
+            df_anon["dia_chi"] = df_anon["dia_chi"].astype(str).apply(
+                lambda _: fake.address().replace("\n", ", ")
+            )
+        if "ngay_sinh" in df_anon:
+            df_anon["nam_sinh"] = pd.to_datetime(
+                df_anon["ngay_sinh"], format="%d/%m/%Y", errors="coerce"
+            ).dt.year
+            df_anon = df_anon.drop(columns=["ngay_sinh"])
 
         return df_anon
 
@@ -74,7 +102,7 @@ class MedVietAnonymizer:
                                   original_df: pd.DataFrame,
                                   pii_columns: list) -> float:
         """
-        TODO: Tính % PII được detect thành công.
+        Tính % PII được detect thành công.
         Mục tiêu: > 95%
 
         Logic: với mỗi ô trong pii_columns,
@@ -91,3 +119,14 @@ class MedVietAnonymizer:
                     detected += 1
 
         return detected / total if total > 0 else 0.0
+
+    @staticmethod
+    def _fake_cccd() -> str:
+        return str(random.randint(1, 9)) + "".join(
+            str(random.randint(0, 9)) for _ in range(11)
+        )
+
+    @staticmethod
+    def _fake_phone() -> str:
+        prefix = random.choice(["03", "05", "07", "08", "09"])
+        return prefix + "".join(str(random.randint(0, 9)) for _ in range(8))
